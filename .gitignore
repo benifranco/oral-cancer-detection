@@ -1,0 +1,21 @@
+# Entorno y temporales
+.venv/
+env/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.DS_Store
+.ipynb_checkpoints/
+
+# Datos y modelos (se mantiene solo el archivo guía)
+data/*
+!data/README.md
+weights/*
+!weights/.gitkeep
+output/*
+!output/.gitkeep
+
+# Logs y artefactos
+*.log
+runs/

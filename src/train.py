@@ -1,0 +1,1 @@
+# Entrenamiento de la red neuronal para clasificación de imágenes de cáncer oral

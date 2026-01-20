@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Detección de cáncer oral (prototipo educativo)</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>Detección de cáncer oral</h1>
+      <p class="subtitle">Prototipo educativo: sube una imagen y recibe una predicción básica.</p>
+      <p class="disclaimer">{{ disclaimer }}</p>
+    </header>
+
+    {% if not model_ready %}
+    <section class="warning">
+      <strong>Falta el modelo:</strong> entrena y coloca pesos en <code>weights/</code> para habilitar la predicción.
+    </section>
+    {% endif %}
+
+    <section class="card">
+      <h2>Subir imagen</h2>
+      <form id="upload-form">
+        <input type="file" name="file" accept="image/*" required />
+        <button type="submit" {% if not model_ready %}disabled{% endif %}>Predecir</button>
+      </form>
+      <div id="result" class="result"></div>
+    </section>
+
+    <section class="help">
+      <h3>Pasos rápidos</h3>
+      <ol>
+        <li>Entrena con <code>python src/train.py --epochs 2</code>.</li>
+        <li>Confirma que <code>weights/oral_cancer_cnn.pt</code> exista.</li>
+        <li>Levanta la app: <code>uvicorn app.main:app --reload</code>.</li>
+        <li>Vuelve a esta página y sube una imagen.</li>
+      </ol>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById('upload-form');
+    const resultBox = document.getElementById('result');
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const fileInput = form.querySelector('input[name="file"]');
+      if (!fileInput.files.length) {
+        resultBox.textContent = 'Selecciona una imagen antes de enviar.';
+        return;
+      }
+
+      resultBox.textContent = 'Procesando...';
+      const formData = new FormData();
+      formData.append('file', fileInput.files[0]);
+
+      try {
+        const response = await fetch('/predict', { method: 'POST', body: formData });
+        const data = await response.json();
+        if (!response.ok) {
+          resultBox.textContent = data.detail || 'Ocurrió un error al predecir.';
+          resultBox.classList.add('error');
+          return;
+        }
+        resultBox.classList.remove('error');
+        resultBox.innerHTML = `
+          <div><strong>Archivo:</strong> ${data.filename}</div>
+          <div><strong>Predicción:</strong> ${data.prediction}</div>
+          <div><strong>Probabilidad:</strong> ${(data.probability * 100).toFixed(2)}%</div>
+        `;
+      } catch (err) {
+        resultBox.textContent = 'No se pudo conectar con el servidor.';
+        resultBox.classList.add('error');
+      }
+    });
+  </script>
+</body>
+</html>
