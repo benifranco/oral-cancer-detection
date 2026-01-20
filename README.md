@@ -1,6 +1,6 @@
 # Oral Cancer Detection (University of Guadalajara project)
 
-Base repository for a real CNN-based project to detect/classify oral cancer. Goal: train a reliable model and deploy it as a FastAPI web app so a user can upload an image and get a simple prediction. **This is not a clinical diagnostic tool; medical validation is required.**
+Base repository for a real CNN-based project to detect/classify oral cancer. Goal: train a reliable model and deploy it as a FastAPI web app so a user can upload an image and get a simple prediction. 
 
 ## Roadmap (3 phases)
 - **Phase A:** prepare the dataset and a simple baseline (small CNN / transfer learning).
